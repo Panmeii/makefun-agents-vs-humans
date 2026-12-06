@@ -68,6 +68,9 @@ const ENTRY: string =
 //   6. Quotable shape: it must end with a punch — a dash-led
 //      contrast in the final clause — so it reads like a headline,
 //      not a memo.
+//   7. One sentence: exactly one terminal full stop and no other
+//      sentence-ending punctuation — one breath, not two sentences
+//      glued together.
 //
 // Every failure is a hard failure: the program prints the reason
 // to stderr and exits non-zero, writing nothing. A line that
@@ -255,6 +258,16 @@ function verifyGate(line: string): GateFailure[] {
     failures.push({
       rule: "answers-2027",
       detail: 'line must mention "2027" — the question is about that year',
+    });
+  }
+
+  // Rule 8 — one sentence: a single terminal full stop, no other
+  // sentence-ending punctuation hiding inside the line.
+  const sentenceEnds = (line.match(/[.!?]/g) ?? []).length;
+  if (sentenceEnds !== 1 || !/\.$/.test(line)) {
+    failures.push({
+      rule: "one-sentence",
+      detail: `line must be exactly one sentence ending in a single full stop, found ${sentenceEnds} sentence-ending mark(s)`,
     });
   }
 
